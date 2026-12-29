@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MINI · Videometing</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#edf3f6;font:16px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:24px 16px 48px}header{border-bottom:1px solid #354550;margin-bottom:20px;padding-bottom:16px}.eyebrow{color:#69d9bb;font-size:12px;letter-spacing:.16em;font-weight:700}h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:6px 0}h2{font-size:21px;margin:0 0 8px}p{margin:6px 0 14px;color:#b9c9d2}section{background:#1b2832;border:1px solid #354550;border-radius:16px;padding:18px;margin:14px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}button,input,select{font:inherit;border:1px solid #486071;border-radius:8px;padding:8px 12px;color:#edf3f6;background:#243642}button{cursor:pointer}button:hover{background:#354d5c}button:disabled{opacity:.45;cursor:default}.primary{background:#69d9bb;color:#10271f;border-color:#69d9bb;font-weight:700}input[type=range]{width:100%;padding:0;accent-color:#69d9bb}input[type=number]{width:90px}input[type=file]{max-width:100%}video{width:100%;max-height:58vh;background:#080e12;border-radius:10px;display:block}small,.muted{color:#aabdc8}output,.number{font-variant-numeric:tabular-nums;color:#69d9bb;font-weight:700}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid #354550}th{color:#aabdc8}label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.scroll{overflow:auto}.status{min-height:1.5em;color:#69d9bb}.tag{border:1px solid #486071;border-radius:20px;padding:3px 10px;font-size:12px;color:#b9c9d2}
+@media(min-width:1000px){
+main{max-width:1460px;display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:start}
+header{grid-column:1/-1}
+section{min-width:0;grid-column:2}
+section:first-of-type{grid-column:1;grid-row:2/5;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+video{max-height:44vh}#fileStatus{overflow-wrap:anywhere}
+}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">MINI / PLAN A</div><h1>Videometing</h1><p>Vergelijk beide schermen in één opname. Alles blijft op dit apparaat.</p></header>
+<section><h2>1 · Open de opname</h2><p>Kies een video waarop de iPhone en het MINI-scherm tegelijk zichtbaar zijn.</p>
+<input id="file" type="file" accept="video/*"><p id="fileStatus" class="muted">Nog geen video gekozen.</p>
+<video id="video" playsinline preload="auto"></video>
+<input id="seek" type="range" min="0" max="1" step="0.001" value="0" disabled aria-label="Positie in video">
+<div class="row"><button id="back" disabled>− stap</button><button id="play" class="primary" disabled>▶ Afspelen</button><button id="next" disabled>+ stap</button><output id="time">0.000 s</output></div>
+<div class="row"><label>Snelheid <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+<label>Opname-fps <input id="fps" type="number" min="1" max="240" step="0.01" value="30"></label></div>
+<div class="row"><label>Zoekpositie (seconden) <input id="pos" type="number" min="0" step="0.001" value="0"></label><button id="go">Ga naar</button></div>
+<small>Stappen gebruiken 1 / opname-fps seconde. Vul de werkelijke opname-fps in als je die kent. De browser kan bij zoeken een nabijgelegen videobeeld tonen.</small></section>
+<section><h2>2 · Vertraging tussen schermen</h2><p>Zoek het eerste videobeeld waarop een bepaald nummer verschijnt op de iPhone. Markeer het. Zoek vervolgens de eerste verschijning van hetzelfde nummer op de MINI en sla het paar op.</p>
+<div class="row"><label>Beeldnummer / herkenning <input id="label" placeholder="Bijv. 12" maxlength="60"></label></div>
+<div class="row"><button id="phone">Markeer iPhone</button><output id="phoneTime">—</output></div>
+<div class="row"><button id="mini">Markeer MINI</button><output id="miniTime">—</output></div>
+<div class="row"><button id="save" class="primary" disabled>Bewaar paar</button><button id="clearMarks">Wis markeringen</button></div>
+<div id="pairStatus" class="status" role="status"></div>
+<div class="scroll"><table><thead><tr><th>Herkenning</th><th>iPhone</th><th>MINI</th><th>Verschil</th><th></th></tr></thead><tbody id="pairs"></tbody></table></div>
+<p>Mediaan verschil <output id="median">—</output></p><small>Verschil = MINI-tijd minus iPhone-tijd. Positief betekent dat de MINI later verschijnt. Herhaal voor meerdere nummers.</small></section>
+<section><h2>3 · Beeldwissels per seconde</h2><p>Kies een begin en einde in de video. Tel binnen dat interval handmatig het aantal zichtbare beeldwissels op één scherm. Tel de wissels, niet de nummers.</p>
+<div class="row"><button id="start">Markeer begin</button><output id="startTime">—</output><button id="end">Markeer einde</button><output id="endTime">—</output></div>
+<div class="row"><label>Scherm <select id="screen"><option>iPhone</option><option>MINI</option></select></label><label>Getelde wissels <input id="count" type="number" min="0" step="1" placeholder="0"></label></div>
+<p id="rate">Duur en fps verschijnen na invoer.</p><small>Frequentie = getelde wissels / duur in seconden. Gebruik hetzelfde interval voor beide schermen en noteer de uitkomst voordat je het scherm wisselt.</small></section>
+<section><h2>Beperkingen</h2><p>Dit is een handmatige schatting. Camera-fps, belichting, rolling shutter en schermverversing kunnen wissels verbergen of verschuiven. Milliseconden zijn berekend uit videotijd en geven geen gegarandeerde meetnauwkeurigheid. Zonder zichtbare wissels kan deze methode geen scherm-fps bepalen.</p><span class="tag">Offline · geen upload</span></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), v=$('video');
+let url=null, phone=null, mini=null, begin=null, end=null, pairs=[];
+const fmt=t=>t===null?'—':t.toFixed(3)+' s';
+const ms=n=>(n>0?'+':'')+n.toFixed(1)+' ms';
+const valid=()=>Number.isFinite(v.duration)&&v.duration>0;
+const current=()=>v.currentTime;
+function seek(t){if(valid()&&Number.isFinite(t))v.currentTime=Math.max(0,Math.min(v.duration,t));}
+function updateTime(){const t=current();$('time').textContent=fmt(t);$('seek').value=t;$('pos').value=t.toFixed(3);}
+function marks(){ $('phoneTime').textContent=fmt(phone);$('miniTime').textContent=fmt(mini);$('save').disabled=phone===null||mini===null; }
+function clearMarks(){phone=mini=null;marks();}
+function render(){const body=$('pairs');body.replaceChildren();pairs.forEach((p,i)=>{const tr=document.createElement('tr');[p.label,fmt(p.phone),fmt(p.mini),ms((p.mini-p.phone)*1000)].forEach(s=>{const td=document.createElement('td');td.textContent=s;tr.append(td);});const td=document.createElement('td'),b=document.createElement('button');b.textContent='Wis';b.onclick=()=>{pairs.splice(i,1);render();};td.append(b);tr.append(td);body.append(tr);});const a=pairs.map(p=>(p.mini-p.phone)*1000).sort((a,b)=>a-b),n=a.length;$('median').textContent=n?ms((a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2):'—';}
+function rate(){ $('startTime').textContent=fmt(begin);$('endTime').textContent=fmt(end);const c=$('count').value, d=end-begin;if(begin===null||end===null){$('rate').textContent='Markeer begin en einde.';return;}if(d<=0){$('rate').textContent='Einde moet na begin liggen.';return;}let s='Duur '+d.toFixed(3)+' s';if(c!==''&&Number.isInteger(+c)&&+c>=0)s+=' · '+$('screen').value+' '+(+c/d).toFixed(2)+' wissels/s';$('rate').textContent=s;}
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;v.pause();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);pairs=[];clearMarks();begin=end=null;$('count').value='';$('pairStatus').textContent='';render();rate();v.src=url;$('fileStatus').textContent=f.name;};
+v.onloadedmetadata=()=>{if(!valid())return;['seek','back','play','next'].forEach(id=>$(id).disabled=false);$('seek').max=v.duration;$('fileStatus').textContent+=' · '+v.duration.toFixed(2)+' s';updateTime();};
+v.onerror=()=>{$('fileStatus').textContent='Deze video kan niet worden geopend door de browser.';};
+v.ontimeupdate=updateTime;v.onseeked=updateTime;v.onplay=()=>$('play').textContent='Ⅱ Pauze';v.onpause=()=>$('play').textContent='▶ Afspelen';
+$('play').onclick=()=>{if(v.paused)v.play().catch(()=>{$('fileStatus').textContent='Afspelen mislukt.';});else v.pause();};
+function step(dir){v.pause();let f=+$('fps').value;if(!(f>0&&f<=240))f=30;seek(current()+dir/f);}
+$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('seek').oninput=()=>{v.pause();seek(+$('seek').value);};
+$('go').onclick=()=>{v.pause();seek(+$('pos').value);};
+$('speed').onchange=()=>v.playbackRate=+$('speed').value;
+function mark(which){if(!valid())return;v.pause();if(which==='phone')phone=current();else mini=current();marks();}
+$('phone').onclick=()=>mark('phone');$('mini').onclick=()=>mark('mini');
+$('clearMarks').onclick=clearMarks;
+$('save').onclick=()=>{if(phone===null||mini===null)return;pairs.push({label:$('label').value.trim()||'Paar '+(pairs.length+1),phone,mini});render();clearMarks();$('label').value='';$('pairStatus').textContent='Paar bewaard.';};
+$('start').onclick=()=>{if(valid()){v.pause();begin=current();rate();}};
+$('end').onclick=()=>{if(valid()){v.pause();end=current();rate();}};
+$('count').oninput=rate;$('screen').onchange=rate;
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','BUTTON','TEXTAREA'].includes(document.activeElement.tagName))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);}});
+</script>
+</body>
+</html>
